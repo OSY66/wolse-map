@@ -807,11 +807,11 @@ function setView(v){st.view=v;document.body.classList.toggle('v-map',v==='map');
 if(v==='map'){$('fp').classList.remove('open');$('bfp').textContent='필터 ▾';setTimeout(()=>{map.invalidateSize();pendingFit=false;if(act){renderMarkers(false);showInfo(act);focusMap(act)}else renderMarkers(true)},80)}else $('info').classList.remove('show')}
 $('t1').onclick=()=>{$('tbl').style.display='none';setView('list')};$('t2').onclick=()=>{$('tbl').style.display='none';setView('map')};$('t3').onclick=()=>{$('tbl').style.display='block';rt()};$('cntm').onclick=()=>setView('list');
 $('loc').onclick=()=>{if(!navigator.geolocation){alert('이 브라우저는 위치 기능을 지원하지 않아요');return}navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],14);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:9,color:'#fff',weight:3,fillColor:'#2a6df4',fillOpacity:1}).addTo(map)},()=>alert('위치 권한을 허용해 주세요'))};
-$('bfp').onclick=()=>{if(document.body.classList.contains('fold')){document.body.classList.remove('fold');$('bfold').textContent='▲ 접기'}const o=$('fp').classList.toggle('open');$('bfp').textContent=o?'필터 ▴':'필터 ▾'};
+$('bfp').onclick=()=>{if(document.body.classList.contains('fold')){document.body.classList.remove('fold');$('bfold').textContent='▲ 접기';return}const o=$('fp').classList.toggle('open');$('bfp').textContent=o?'필터 ▴':'필터 ▾'};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;refresh(true)},220)};
 ['dmin','dmax','mmax'].forEach(i=>$(i).oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>refresh(true),250)});
 $('fg').onchange=e=>{st.g=e.target.value;refresh(true)};$('so').onchange=e=>{st.so=e.target.value;refresh(false)};
-$('rst0').onclick=resetAll;$('bfold').onclick=()=>{const f=document.body.classList.toggle('fold');$('bfold').textContent=f?'▼ 필터·검색조건 펼치기':'▲ 접기';if(f){$('fp').classList.remove('open');$('bfp').textContent='필터 ▾'}setTimeout(()=>map.invalidateSize(),50)};
+$('rst0').onclick=resetAll;$('bfold').onclick=()=>{const f=document.body.classList.toggle('fold');$('bfold').textContent=f?'▼ 필터·검색조건 펼치기':'▲ 접기';setTimeout(()=>map.invalidateSize(),50)};
 let sk=null,sd=1;const cols=[['★',x=>x.pick?'★':''],['♥',x=>FAV.has(x.k)?'♥':''],['지역',x=>x.g.replace(/^\d+\./,'')],['동',short],['종류',x=>x.type],['출처',x=>x.src],['보증금',x=>x.d],['월세',x=>x.m],['관리비',x=>x.mc],['합계',x=>x.m+x.mc],['면적',x=>parea(x.area)],['층',x=>x.floor],['방/욕실',x=>x.room],['반려동물',x=>x.pet],['주차',x=>x.park],['입주',x=>x.move],['지하철',x=>x.sub]];
 $('th').innerHTML='<tr>'+cols.map((c,i)=>'<th data-i="'+i+'">'+c[0]+'</th>').join('')+'<th>링크</th></tr>';
 $('th').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;sd=sk==i?-sd:1;sk=i;rt()};
