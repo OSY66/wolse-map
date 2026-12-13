@@ -750,6 +750,8 @@ body.v-map #mapwrap{display:block}body.v-map #list{display:none}body.v-map #cr .
 #mini button{flex:none;border:1px solid #d8d3c7;background:#fff;border-radius:16px;padding:6px 10px;font-size:13px;cursor:pointer;color:var(--ink)}
 #mini .mx{border:0;font-size:18px;color:var(--mut);padding:4px 6px}
 @media(max-width:820px){body.v-map #b2l{display:block}#mapwrap .leaflet-top.leaflet-left{top:50px}#mapwrap #loc{top:132px}#cntm{pointer-events:none}}
+
+@media(max-width:820px){body.v-map #top h1,body.v-map #chips,body.v-map #fold,body.v-map #cr{display:none!important}body.v-map #top{padding-top:8px}}
 </style></head><body><div id="side">
 <div id="top"><h1><div>한국에서 <span>월세집</span> 구하기</div></h1><div class="sub">방 3개 월세 후보 · 지도로 비교 · <span id="reg"></span></div>
 <div id="srch"><button class="btn" id="bfp"><span class="ft" id="ftit">⚙ 필터 ▾</span><span class="fs" id="fsum">보증금·월세·정렬</span></button><input id="q" type="search" placeholder="🔍 지역·동네" autocomplete="off"><div id="sug"></div></div></div>
@@ -833,7 +835,7 @@ $('cnt').addEventListener('click',e=>{if(e.target.id==='rst1')resetAll()});$('cn
 function toggleFav(k){FAV.has(k)?FAV.delete(k):FAV.add(k);saveFav();const x=byK(k);mk[k].setIcon(icon(x,act&&act.k===k));drawChips();document.querySelectorAll('[data-h="'+k+'"]').forEach(b=>{b.classList.toggle('on',FAV.has(k));b.textContent=FAV.has(k)?'♥':'♡'});if(st.fav)refresh(false);if($('info').classList.contains('show')&&act&&act.k===k)showInfo(act)}
 function clearSel(){if(act){mk[act.k].setIcon(icon(act,false));const c=document.querySelector('.card[data-k="'+act.k+'"]');c&&c.classList.remove('act')}if(hl){map.removeLayer(hl);hl=null}$('info').classList.remove('show');$('mini').classList.remove('show');act=null}
 function showInfo(x){$('info').innerHTML='<button class="x" aria-label="닫기">✕</button><div class="l1"><span class="nm">'+(x.pick?'<i>★</i>':'')+short(x)+(isNew(x)?'<i class="nw">NEW</i>':'')+'</span><span class="pr">'+x.d+' / '+x.m+'<small>만</small></span></div><div class="l2"><span class="bd '+tcls(x.type)+'">'+x.type+'</span><span class="rm">'+x.room.replace(' / ',' · ')+'</span><span>'+x.area+'</span>'+parkC(x)+petC(x)+'</div><div class="sub2">관리비 '+x.mc+'만 · '+x.floor+' · 입주 '+x.move+'<br>'+x.sub+'</div>'+gn(x)+hrow(x)+'<div class="btns"><a class="lk" href="'+x.url+'" target="_blank" rel="noopener">매물 보기 ↗</a></div>';$('info').classList.add('show')}
-$('info').onclick=e=>{if(e.target.closest('.x')){clearSel();return}const h=e.target.closest('.h4');if(h)toggleHeart(h.dataset.h,h.dataset.p)};
+$('info').onclick=e=>{if(e.target.closest('.x')){if(act){quiet=true;showInfo(act)}else clearSel();return}const h=e.target.closest('.h4');if(h)toggleHeart(h.dataset.h,h.dataset.p)};
 function focusMap(x){map.invalidateSize();skipUntil=Date.now()+1800;const z=Math.max(map.getZoom(),16);map.setView([x.lat,x.lng],z,{animate:false});
 cluster.zoomToShowLayer(mk[x.k],()=>{mk[x.k].setIcon(icon(x,true));if(hl)map.removeLayer(hl);hl=L.circleMarker([x.lat,x.lng],{radius:36,color:'#b8924a',weight:4,fillColor:'#ffd27a',fillOpacity:.3,className:'pulse',interactive:false}).addTo(map);map.panBy([0,isM()?70:60],{animate:false})})}
 function select(x,o){if(act&&act.k!==x.k){mk[act.k].setIcon(icon(act,false));const c=document.querySelector('.card[data-k="'+act.k+'"]');c&&c.classList.remove('act')}if(hl&&(!act||act.k!==x.k)){map.removeLayer(hl);hl=null}
