@@ -760,7 +760,7 @@ body.v-map #mapwrap{display:block}body.v-map #list{display:none}body.v-map #cr .
 <div class="r"><label>월세+관리</label><input id="mmax" class="in n" type="number" inputmode="numeric" placeholder="상한"> 만원 이하</div>
 <div class="r"><label>지역</label><select id="fg" class="in"><option value="">전체 지역</option></select></div>
 <div class="r"><label>정렬</label><select id="so" class="in"><option value="m">월세 낮은순</option><option value="d">보증금 낮은순</option><option value="a">면적 큰순</option><option value="n">최근 추가순</option></select></div>
-<div class="r" id="cnt2" style="justify-content:space-between;background:#f3efe4;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:13px"></div><div class="r"><button class="btn ghost" id="rst0">필터조건 초기화</button><label class="btn ghost" style="display:none;width:auto;margin:0;cursor:pointer">새 지역 파일 추가<input id="imp" type="file" accept=".json" style="display:none"></label><button class="btn ghost" id="rstx" style="display:none">추가분 지우기</button><span id="exn" style="display:none;font-size:11px;color:var(--mut)"></span></div><button type="button" class="btn" id="fpx" style="width:100%;padding:8px 0;background:var(--navy);color:#fff;font-size:14px">✕ 필터 닫기</button></div>
+<div class="r" id="cnt2" style="justify-content:space-between;background:#f3efe4;border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:13px"></div><div class="r"><button class="btn ghost" id="rst0" style="flex:1;padding:8px 0;font-size:14px">필터조건 초기화</button><label class="btn ghost" style="display:none;width:auto;margin:0;cursor:pointer">새 지역 파일 추가<input id="imp" type="file" accept=".json" style="display:none"></label><button class="btn ghost" id="rstx" style="display:none">추가분 지우기</button><span id="exn" style="display:none;font-size:11px;color:var(--mut)"></span><button type="button" class="btn" id="fpx" style="flex:1;padding:8px 0;background:var(--navy);color:#fff;font-size:14px">✕ 필터 닫기</button></div></div>
 <div id="fold"><button id="bfold">▲ 접기</button></div><div id="cr"><span id="cnt"></span><span class="hide-m"><span class="lnk desk" id="btbl">📊 표로 비교</span></span></div>
 <div id="list"></div></div>
 <div id="rs" title="좌우로 드래그해서 크기 조절"></div>
@@ -772,7 +772,7 @@ let EX=[];try{EX=JSON.parse(localStorage.getItem('rentExtra')||'[]')}catch(e){}
 const D=BASE.concat(EX.filter(e=>!BASE.some(b=>b.k===e.k)));D.forEach(x=>{if(!x.floor||/undefined|null/.test(x.floor))x.floor='층 미확인'});
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('rentFav')||'[]'))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('rentFav',JSON.stringify([...FAV]))}catch(e){}};
-const PPL=[['O','#e03131'],['CH','#1c7ed6'],['JU','#2f9e44'],['HA','#9c36b5']];
+const PPL=[['O','#e03131'],['CH','#1c7ed6'],['JU','#2f9e44'],['HA','#9c36b5']];const nm=p=>p==='CH'?'AE':p;const tg=x=>x.src==='당근'&&isM()?'':' target="_blank" rel="noopener"';
 const HEART_URL='https://script.google.com/macros/s/AKfycbyJSFW5VgrVZesH1K5QQN83mpoFNBlRP285RLQ5w4jkDLnHrZT62RzzdflVaK3Ea70R0w/exec';
 let HE={};try{HE=JSON.parse(localStorage.getItem('rentHearts')||'{}')}catch(e){}
 const hp=k=>HE[k]||[];const hn=k=>hp(k).length;
@@ -804,7 +804,7 @@ const gs=[...new Set(D.map(x=>x.g))].sort((a,b)=>(parseInt(a)||0)-(parseInt(b)||
 $('reg').textContent=[...new Set(D.map(x=>x.g.replace(/^\d+\./,'').split('(')[0]))].slice(0,12).join(' · ');
 $('exn').textContent=EX.length?'추가분 '+EX.length+'건 적용 중':'';
 const CH=[['pick','★ 오투 추천'],['fav','♥ 관심'],['pk','🅿 주차가능'],['pet','🐱 반려 가능/협의'],['T:아파트','아파트'],['T:오피스텔','오피스텔'],['T:빌라/다세대','빌라'],['T:단독/다가구','단독·다가구'],['bnd','🗺 지도 범위만']];
-function drawHP(){const c={};PPL.forEach(([p])=>c[p]=0);D.forEach(x=>hp(x.k).forEach(p=>{if(p in c)c[p]++}));$('hpr').innerHTML=PPL.map(([p,col])=>'<button type="button" class="hp'+(st.hp===p?' on':'')+'" data-p="'+p+'" style="--c:'+col+'" aria-label="'+p+' 찜만 보기">♥'+p+' '+c[p]+'</button>').join('')}
+function drawHP(){const c={};PPL.forEach(([p])=>c[p]=0);D.forEach(x=>hp(x.k).forEach(p=>{if(p in c)c[p]++}));$('hpr').innerHTML=PPL.map(([p,col])=>'<button type="button" class="hp'+(st.hp===p?' on':'')+'" data-p="'+p+'" style="--c:'+col+'" aria-label="'+nm(p)+' 찜만 보기">♥'+nm(p)+' '+c[p]+'</button>').join('')}
 function drawChips(){drawHP();$('chips').innerHTML='<button type="button" class="cha l" aria-label="왼쪽으로"><i>◀</i></button>'+CH.filter(c=>!(c[0]==='bnd'&&isM())).map(c=>{const on=c[0].startsWith('T:')?st.types.has(c[0].slice(2)):st[c[0]];const b='<button class="ch'+(on?' on':'')+'" data-c="'+c[0]+'">'+c[1]+(c[0]==='fav'?' '+D.filter(x=>hn(x.k)).length:'')+'</button>';if(c[0]!=='fav')return b;const n=[0,0,0,0,0];D.forEach(x=>n[hn(x.k)]++);return b+[1,2,3,4].map(i=>'<button class="ch hc'+(st.hc===i?' on':'')+'" data-c="hc'+i+'">♥'+i+'명'+(i===4?' 모두':'')+' <b>'+n[i]+'</b></button>').join('')}).join('')+'<button type="button" class="cha r" aria-label="오른쪽으로"><i>▶</i></button>';chArr()}
 $('chips').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;const c=b.dataset.c;if(c.startsWith('hc')){const n=+c.slice(2);st.hc=st.hc===n?0:n;st.fav=false}else if(c==='fav'){st.fav=!st.fav;st.hc=0}else if(c.startsWith('T:')){const t=c.slice(2);st.types.has(t)?st.types.delete(t):st.types.add(t)}else st[c]=!st[c];drawChips();refresh(true)};
 let F=[],F0=[];
@@ -817,11 +817,11 @@ function gn(x){const nm=encodeURIComponent(short(x)+' (매물 동네)');const n=
 function cardHtml(x){return '<div class="card'+(x.pick?' pick':'')+(act&&act.k===x.k?' act':'')+'" data-k="'+x.k+'"><div class="l1"><span class="nm">'+(x.pick?'<i>★</i>':'')+short(x)+(isNew(x)?'<i class="nw">NEW</i>':'')+'</span><span class="pr">'+x.d+' / '+x.m+'<small> 만 (관리 '+x.mc+')</small></span></div>'
 +'<div class="l2"><span class="bd '+tcls(x.type)+'">'+x.type+'</span><span class="rm">'+x.room.replace(' / ',' · ')+'</span><span>'+x.area+'</span><span>·</span><span>'+x.floor+'</span>'+parkC(x)+petC(x)+'</div>'+hrow(x)
 +'<div class="det"><div class="g"><span class="k">출처</span><span class="v">'+x.src+' '+x.id+'</span><span class="k">합계</span><span class="v">월세+관리비 '+(x.m+x.mc)+'만</span><span class="k">반려동물</span><span class="v">'+(petOK(x)?x.pet:'미확인 (불가 문구 없음)')+'</span><span class="k">주차</span><span class="v">'+x.park+'</span><span class="k">입주</span><span class="v">'+x.move+'</span><span class="k">지하철</span><span class="v">'+x.sub+'</span></div>'
-+gn(x)+'<div class="btns"><a class="lk" href="'+x.url+'" target="_blank" rel="noopener">매물 보기 ↗</a><button class="btn sec gomap">🗺 지도에서 보기</button></div></div></div>'}
++gn(x)+'<div class="btns"><a class="lk" href="'+x.url+'"'+tg(x)+'>매물 보기 ↗</a><button class="btn sec gomap">🗺 지도에서 보기</button></div></div></div>'}
 function renderList(){let V=F;if(st.bnd&&!isM()){const b=map.getBounds();V=F.filter(x=>b.contains([x.lat,x.lng]))}
 $('cnt').innerHTML=(st.bnd&&!isM()?'지도 내 <b>'+V.length+'</b>건 / ':'')+(st.rg?'<b>'+F.length+'</b>건 ('+st.rg.replace(/^\d+\./,'')+') / ':'')+'조건 일치 <b>'+F0.length+'</b>건'+(F0.length!==D.length?'<span class="lnk" id="rst1">전체 보기</span>':'');
 $('cntm').textContent='☰ 매물 '+F.length+'건';$('cnt2').innerHTML='<span>조건 일치 <b style="color:#14213d;font-size:16px">'+F0.length+'</b>건 · 지도에도 '+F.length+'개 표시</span><span id="rst3" style="cursor:pointer;text-decoration:underline;color:#7a8294">전체 보기</span>';
-$('list').innerHTML=rgBox()+(V.length?V.map(cardHtml).join(''):'<div class="empty">'+(st.hp&&!D.some(x=>hp(x.k).includes(st.hp))?'아직 '+st.hp+'님이 찜한 매물이 없어요.<br>매물의 ♡ '+st.hp+' 버튼을 누르면 찜돼요.<br>':st.pick&&!D.some(x=>x.pick)?'아직 오투 추천 매물이 없어요.<br>곧 추가될 예정이에요.<br>':'조건에 맞는 매물이 없어요.<br>검색어나 필터를 줄여 보세요.<br>')+'<button class="btn" id="rst2" style="margin-top:10px">필터조건 초기화</button></div>');
+$('list').innerHTML=rgBox()+(V.length?V.map(cardHtml).join(''):'<div class="empty">'+(st.hp&&!D.some(x=>hp(x.k).includes(st.hp))?'아직 '+nm(st.hp)+'님이 찜한 매물이 없어요.<br>매물의 ♡ '+nm(st.hp)+' 버튼을 누르면 찜돼요.<br>':st.pick&&!D.some(x=>x.pick)?'아직 오투 추천 매물이 없어요.<br>곧 추가될 예정이에요.<br>':'조건에 맞는 매물이 없어요.<br>검색어나 필터를 줄여 보세요.<br>')+'<button class="btn" id="rst2" style="margin-top:10px">필터조건 초기화</button></div>');
 if(act&&!F.some(x=>x.k===act.k))clearSel()}
 function renderMarkers(fit){cluster.clearLayers();cluster.addLayers(F.map(x=>mk[x.k]));if(fit&&F.length&&mapVisible()){map.invalidateSize();skipUntil=Date.now()+1500;map.fitBounds(F.map(x=>[x.lat,x.lng]),{padding:[40,40],maxZoom:13})}}
 let pendingFit=false;
@@ -835,7 +835,7 @@ if(act&&act.k===x.k){clearSel();return}select(x,{fly:!isM()})});
 $('cnt').addEventListener('click',e=>{if(e.target.id==='rst1')resetAll()});$('cnt2').addEventListener('click',e=>{if(e.target.id==='rst3')resetAll()});
 function toggleFav(k){FAV.has(k)?FAV.delete(k):FAV.add(k);saveFav();const x=byK(k);mk[k].setIcon(icon(x,act&&act.k===k));drawChips();document.querySelectorAll('[data-h="'+k+'"]').forEach(b=>{b.classList.toggle('on',FAV.has(k));b.textContent=FAV.has(k)?'♥':'♡'});if(st.fav)refresh(false);if($('info').classList.contains('show')&&act&&act.k===k)showInfo(act)}
 function clearSel(){if(act){mk[act.k].setIcon(icon(act,false));const c=document.querySelector('.card[data-k="'+act.k+'"]');c&&c.classList.remove('act')}if(hl){map.removeLayer(hl);hl=null}$('info').classList.remove('show');$('mini').classList.remove('show');act=null}
-function showInfo(x){$('info').innerHTML='<button class="x" aria-label="닫기">✕</button><div class="l1"><span class="nm">'+(x.pick?'<i>★</i>':'')+short(x)+(isNew(x)?'<i class="nw">NEW</i>':'')+'</span><span class="pr">'+x.d+' / '+x.m+'<small>만</small></span></div><div class="l2"><span class="bd '+tcls(x.type)+'">'+x.type+'</span><span class="rm">'+x.room.replace(' / ',' · ')+'</span><span>'+x.area+'</span>'+parkC(x)+petC(x)+'</div><div class="sub2">관리비 '+x.mc+'만 · '+x.floor+' · 입주 '+x.move+'<br>'+x.sub+'</div>'+gn(x)+hrow(x)+'<div class="btns"><a class="lk" href="'+x.url+'" target="_blank" rel="noopener">매물 보기 ↗</a></div>';$('info').classList.add('show')}
+function showInfo(x){$('info').innerHTML='<button class="x" aria-label="닫기">✕</button><div class="l1"><span class="nm">'+(x.pick?'<i>★</i>':'')+short(x)+(isNew(x)?'<i class="nw">NEW</i>':'')+'</span><span class="pr">'+x.d+' / '+x.m+'<small>만</small></span></div><div class="l2"><span class="bd '+tcls(x.type)+'">'+x.type+'</span><span class="rm">'+x.room.replace(' / ',' · ')+'</span><span>'+x.area+'</span>'+parkC(x)+petC(x)+'</div><div class="sub2">관리비 '+x.mc+'만 · '+x.floor+' · 입주 '+x.move+'<br>'+x.sub+'</div>'+gn(x)+hrow(x)+'<div class="btns"><a class="lk" href="'+x.url+'"'+tg(x)+'>매물 보기 ↗</a></div>';$('info').classList.add('show')}
 $('info').onclick=e=>{if(e.target.closest('.x')){if(act){quiet=true;showInfo(act)}else clearSel();return}const h=e.target.closest('.h4');if(h)toggleHeart(h.dataset.h,h.dataset.p)};
 function focusMap(x){map.invalidateSize();skipUntil=Date.now()+1800;const z=Math.max(map.getZoom(),16);map.setView([x.lat,x.lng],z,{animate:false});
 cluster.zoomToShowLayer(mk[x.k],()=>{mk[x.k].setIcon(icon(x,true));if(hl)map.removeLayer(hl);hl=L.circleMarker([x.lat,x.lng],{radius:36,color:'#b8924a',weight:4,fillColor:'#ffd27a',fillOpacity:.3,className:'pulse',interactive:false}).addTo(map);map.panBy([0,isM()?70:60],{animate:false})})}
@@ -855,7 +855,7 @@ let sk=null,sd=1;const cols=[['★',x=>x.pick?'★':''],['♥',x=>hp(x.k).join('
 $('th').innerHTML='<tr>'+cols.map((c,i)=>'<th data-i="'+i+'">'+c[0]+'</th>').join('')+'<th>링크</th></tr>';
 $('th').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;sd=sk==i?-sd:1;sk=i;rt()};
 function rt(){let a=F.slice();if(sk!=null){const f=cols[sk][1];a.sort((p,q)=>{const u=f(p),v=f(q);return (typeof u==='number'?u-v:String(u).localeCompare(String(v),'ko'))*sd})}
-$('tbd').innerHTML=a.map(x=>'<tr class="'+(x.pick?'pick':'')+'" data-k="'+x.k+'">'+cols.map(c=>'<td>'+c[1](x)+'</td>').join('')+'<td><a href="'+x.url+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">보기</a></td></tr>').join('')}
+$('tbd').innerHTML=a.map(x=>'<tr class="'+(x.pick?'pick':'')+'" data-k="'+x.k+'">'+cols.map(c=>'<td>'+c[1](x)+'</td>').join('')+'<td><a href="'+x.url+'"'+tg(x)+' onclick="event.stopPropagation()">보기</a></td></tr>').join('')}
 $('tbd').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const x=byK(tr.dataset.k);$('tbl').style.display='none';setView('map');select(x,{fly:true})};
 $('btbl').onclick=()=>{$('tbl').style.display='block';rt()};$('bback').onclick=()=>{$('tbl').style.display='none'};
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let a=JSON.parse(t);if(!Array.isArray(a))a=a.data||[];const cur=JSON.parse(localStorage.getItem('rentExtra')||'[]');a.forEach(n=>{if(!cur.some(c=>c.k===n.k)&&!BASE.some(b=>b.k===n.k))cur.push(n)});localStorage.setItem('rentExtra',JSON.stringify(cur));alert(a.length+'건 읽음 → 새로고침합니다');location.reload()}).catch(er=>alert('파일을 읽지 못했습니다: '+er.message))};
@@ -900,7 +900,7 @@ return '<div id="rgc"><div class="rt">지역별 매물 수 <small>(누르면 그
 +ks.map(g=>'<button class="rgb'+(st.rg===g?' on':'')+'" data-r="'+g+'">'+g.replace(/^\d+\./,'')+' <b>'+c[g]+'</b></button>').join('')+'</div>'}
 $('list').addEventListener('click',e=>{const b=e.target.closest('.rgb');if(!b)return;e.stopPropagation();st.rg=b.dataset.r;refresh(true);const r=$('rgc');if(r)r.scrollIntoView({block:'nearest'})},true);
 
-function hrow(x){const on=hp(x.k);return '<div class="h4r">'+PPL.map(([p,c])=>'<button type="button" class="h4'+(on.includes(p)?' on':'')+'" data-h="'+x.k+'" data-p="'+p+'" style="--c:'+c+'" aria-label="'+p+' 관심">'+(on.includes(p)?'♥':'♡')+' '+p+'</button>').join('')+'</div>'}
+function hrow(x){const on=hp(x.k);return '<div class="h4r">'+PPL.map(([p,c])=>'<button type="button" class="h4'+(on.includes(p)?' on':'')+'" data-h="'+x.k+'" data-p="'+p+'" style="--c:'+c+'" aria-label="'+nm(p)+' 관심">'+(on.includes(p)?'♥':'♡')+' '+nm(p)+'</button>').join('')+'</div>'}
 (function(){const d=document.createElement('div');d.id='hst';document.body.appendChild(d)})();
 let hstT=0;function hmsg(t,ms){const d=$('hst');d.textContent=t;d.style.display='block';clearTimeout(hstT);hstT=setTimeout(()=>d.style.display='none',ms||3500)}
 const hON=/^https:\/\/script\.google\.com\//.test(HEART_URL);
@@ -917,13 +917,13 @@ function setHE(n){n=norm(n);const ch=new Set([...Object.keys(HE),...Object.keys(
 try{localStorage.setItem('rentHearts',JSON.stringify(HE))}catch(e){}
 if(!ch.size)return;
 ch.forEach(k=>{const x=byK(k);if(x&&mk[k])mk[k].setIcon(icon(x,act&&act.k===k));
-document.querySelectorAll('.h4[data-h="'+k+'"]').forEach(b=>{const on=hp(k).includes(b.dataset.p);b.classList.toggle('on',on);b.textContent=(on?'♥':'♡')+' '+b.dataset.p})});
+document.querySelectorAll('.h4[data-h="'+k+'"]').forEach(b=>{const on=hp(k).includes(b.dataset.p);b.classList.toggle('on',on);b.textContent=(on?'♥':'♡')+' '+nm(b.dataset.p)})});
 if(st.fav||st.hc||st.hp)refresh(false);else{drawChips();if(st.view!=='list'&&st.view!=='map')renderList()}}
 function hload(){if(!hON)return Promise.resolve();return jp({action:'list'}).then(d=>{if(d&&d.ok)setHE(withPend(d.hearts))}).catch(()=>hmsg('관심 하트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'))}
 function toggleHeart(k,p){if(!hON){hmsg('하트 저장소가 아직 연결되지 않았어요.');return}
 const on=!hp(k).includes(p);const key=k+'|'+p;const seq=++pSeq;PEND.set(key,{on,seq});setHE(withPend(HE));
 jp({action:'set',k,p,v:on?1:0}).then(d=>{if(!d||!d.ok)throw new Error((d&&d.error)||'fail');if(PEND.get(key)&&PEND.get(key).seq===seq)PEND.delete(key);setHE(withPend(d.hearts))})
-.catch(()=>{if(PEND.get(key)&&PEND.get(key).seq===seq)PEND.delete(key);const r=JSON.parse(JSON.stringify(HE));const a=(r[k]||[]).filter(q=>q!==p);if(!on)a.push(p);r[k]=a;setHE(withPend(r));hmsg(p+' 하트가 저장되지 않았어요. 다시 눌러 주세요.',5000)})}
+.catch(()=>{if(PEND.get(key)&&PEND.get(key).seq===seq)PEND.delete(key);const r=JSON.parse(JSON.stringify(HE));const a=(r[k]||[]).filter(q=>q!==p);if(!on)a.push(p);r[k]=a;setHE(withPend(r));hmsg(nm(p)+' 하트가 저장되지 않았어요. 다시 눌러 주세요.',5000)})}
 drawChips();hload();
 setInterval(()=>{if(document.visibilityState==='visible'&&!PEND.size)hload()},45000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!PEND.size)hload()});
